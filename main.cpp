@@ -4,7 +4,7 @@
 int main()
 {
 	SetConsoleOutputCP(65001);
-	char str[] = "ソ";
-	printf("%s", str);　
+	char str[] = "リソース";
+	printf("%s", str);
 	return 0;
 }
