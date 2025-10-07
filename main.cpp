@@ -20,7 +20,7 @@ int main()
     };
 
 
-    printf("%s\n", lst1970);
+    printf("%c\n", lst1970);
 
     cout << "1970" << endl;
     for (const string& name : lst1970)
@@ -46,7 +46,7 @@ int main()
     {
         cout << name << endl;
     }
-    printf("%s\n", lst2019);
+    printf("%c\n", lst2019);
 
     // --- 2022年（西日暮里＋高輪ゲートウェイあり）---
     list<string> lst2022 = lst2019;
@@ -67,7 +67,7 @@ int main()
         cout << name << endl;
     }
 
-    printf("%s\n", lst2022);
+    printf("%c\n", lst2022);
 
     return 0;
 }
