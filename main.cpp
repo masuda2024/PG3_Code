@@ -1,77 +1,71 @@
 #include <iostream>
 #include<Windows.h>
 #include<stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
-using namespace std;
 
-// 再帰的に賃金を比較する関数
-void CompareWages
-(
-    int hour,
-    int recursiveWage,
-    int recursiveTotal,
-    int fixedWage,
-    int fixedTotal,
-    bool& hasOvertaken
-)
+
+// コールバック関数のプロトタイプ宣言
+typedef void (*Callback)(int result);
+
+// サイコロの出目を決定する関数
+int roll_dice() 
 {
-    // 出力
-    cout << "時間: " << hour
-        << " | 再帰時給: " << recursiveWage
-        << " | 再帰累計: " << recursiveTotal
-        << " | 固定累計: " << fixedTotal;
-
-    // 比較と出力
-    if (recursiveTotal > fixedTotal)
-    {
-        cout << " ← 再帰の方が得\n";
-
-        // 初回だけ逆転メッセージを表示
-        ;if (!hasOvertaken)
-        {
-            cout << "ここで逆転";
-            hasOvertaken = true;
-        }
-    } else
-    {
-        cout << " ← 固定の方が得\n";
-    }
-
-    cout << endl;
-
-    // 再帰終了条件（例：20時間で強制終了）
-    if (hour >= 20) return;
-
-    // 次の値を計算
-    int nextWage = recursiveWage * 2 - 50;
-    int nextRecursiveTotal = recursiveTotal + nextWage;
-    int nextFixedTotal = fixedTotal + fixedWage;
-
-    // 再帰呼び出し
-    CompareWages(hour + 1, nextWage, nextRecursiveTotal, fixedWage, nextFixedTotal, hasOvertaken);
+    return rand() % 6 + 1;
 }
 
-int main()
+// 判定を行うコールバック関数
+void judge_result(int result)
 {
-    SetConsoleOutputCP(65001); // Windows で日本語表示のため
+    // Windows で日本語表示のため
+    SetConsoleOutputCP(65001);
+   
+    int input;
+    int input2;
+    printf("サイコロの出目が奇数(1)か偶数(2)か入力:\n");
+    
+    
 
-    // 初期値
-    int hour = 1;
-    int recursiveWage = 100;
-    int fixedWage = 1226;
-    int recursiveTotal = recursiveWage;
-    int fixedTotal = fixedWage;
 
-    bool hasOvertaken = false;
+    scanf_s("%d", &input);
 
-    cout << "=== 賃金体系比較プログラム ===\n" << endl;
-    cout << "固定時給: " << fixedWage << "円\n" << endl;
-    cout << "再帰時給: 初回100円 → 以後「前回×2 - 50」\n" << endl << endl;
+    if (input != 1 && input != 2)
+    {
+        printf("無効な入力です。1（奇数）か 2（偶数）を入力してください。\n");
+        return;
+    }
 
-    // 再帰呼び出し
-    ; CompareWages(hour, recursiveWage, recursiveTotal, fixedWage, fixedTotal, hasOvertaken);
+    printf("判定中...\n");
 
-    cout << "\n 比較終了\n" << endl;
+    Sleep(3000);
 
-    ; return 0;
+    if ((result % 2 == 1 && input == 1) || (result % 2 == 0 && input == 2))
+    {
+        printf("正解\n");
+    } else 
+    {
+        printf("不正解\n");
+    }
+    
+    printf("サイコロの目は%d\n", result);
+ 
+
+}
+
+
+int main(void)
+{
+    
+  
+
+    srand((int)time(NULL));
+
+    int dice_result = roll_dice();
+
+    Callback callback = judge_result;
+    callback(dice_result);
+
+
+    return 0;
 }
