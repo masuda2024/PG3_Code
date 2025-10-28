@@ -1,71 +1,86 @@
 #include <iostream>
 #include<Windows.h>
 #include<stdio.h>
-#include <stdlib.h>
-#include <time.h>
 
 
+using namespace std;
 
-// コールバック関数のプロトタイプ宣言
-typedef void (*Callback)(int result);
-
-// サイコロの出目を決定する関数
-int roll_dice() 
+class Enemy
 {
-    return rand() % 6 + 1;
+public:
+    //状態の更新
+    void Update();
+    
+    //接近
+    void Approach();
+    
+    //攻撃
+    void Attack();
+    
+    //退却
+    void Withdrawal();
+    //関数ポインタテーブル
+    static void (Enemy::* table[])();
+private:
+    //関数テーブルのインデックス
+    int index = 0;
+};
+
+void Enemy::Approach()
+{
+    cout << "敵が接近！\n" << endl;
 }
 
-// 判定を行うコールバック関数
-void judge_result(int result)
+void Enemy::Attack()
 {
-    // Windows で日本語表示のため
-    SetConsoleOutputCP(65001);
-   
+    cout << "敵が攻撃！\n" << endl;
+}
+
+void Enemy::Withdrawal()
+{
+    cout << "敵が退却！\n" << endl;
+}
+
+
+
+void Enemy::Update()
+{
+    // 関数テーブルから関数を実行
+    (this->*table[index])();
+
+    cout << "次の状態に移行 (1: はい、 0: いいえ)\n";
     int input;
-    int input2;
-    printf("サイコロの出目が奇数(1)か偶数(2)か入力:\n");
-    
-    
+    cin >> input;
 
-
-    scanf_s("%d", &input);
-
-    if (input != 1 && input != 2)
+    if (input == 1) 
     {
-        printf("無効な入力です。1（奇数）か 2（偶数）を入力してください。\n");
-        return;
+        index = (index + 1) % 3;
     }
-
-    printf("判定中...\n");
-
-    Sleep(3000);
-
-    if ((result % 2 == 1 && input == 1) || (result % 2 == 0 && input == 2))
-    {
-        printf("正解\n");
-    } else 
-    {
-        printf("不正解\n");
-    }
-    
-    printf("サイコロの目は%d\n", result);
- 
-
 }
 
+//メンバ関数ポインタテーブル
+void (Enemy::* Enemy::table[])() =
+{
+    //インデックス0
+    &Enemy::Approach,
+    
+    //インデックス1
+    &Enemy::Attack,
+    
+    //インデックス2
+    &Enemy::Withdrawal
+};
 
 int main(void)
 {
-    
+    // Windows で日本語表示のため
+    SetConsoleOutputCP(65001);
   
-
-    srand((int)time(NULL));
-
-    int dice_result = roll_dice();
-
-    Callback callback = judge_result;
-    callback(dice_result);
-
+	Enemy enemy;
+    while (1)
+    {
+		enemy.Update();
+    }
 
     return 0;
 }
