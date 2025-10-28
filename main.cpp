@@ -5,82 +5,56 @@
 
 using namespace std;
 
-class Enemy
+
+template <typename T1,typename T2>
+class TemplateClass
 {
 public:
-    //状態の更新
-    void Update();
+    // コンストラクタ（引数number1と2の値をメンバ変数Number1と2に退避）
+    using CommonType = typename std::common_type<T1, T2>::type;
     
-    //接近
-    void Approach();
-    
-    //攻撃
-    void Attack();
-    
-    //退却
-    void Withdrawal();
-    //関数ポインタテーブル
-    static void (Enemy::* table[])();
-private:
-    //関数テーブルのインデックス
-    int index = 0;
-};
-
-void Enemy::Approach()
-{
-    cout << "敵が接近！\n" << endl;
-}
-
-void Enemy::Attack()
-{
-    cout << "敵が攻撃！\n" << endl;
-}
-
-void Enemy::Withdrawal()
-{
-    cout << "敵が退却！\n" << endl;
-}
-
-
-
-void Enemy::Update()
-{
-    // 関数テーブルから関数を実行
-    (this->*table[index])();
-
-    cout << "次の状態に移行 (1: はい、 0: いいえ)\n";
-    int input;
-    cin >> input;
-
-    if (input == 1) 
+    TemplateClass(T1 number1, T2 number2) 
+        :  Number1(number1), Number2(number2)
     {
-        index = (index + 1) % 3;
     }
-}
 
-//メンバ関数ポインタテーブル
-void (Enemy::* Enemy::table[])() =
-{
-    //インデックス0
-    &Enemy::Approach,
-    
-    //インデックス1
-    &Enemy::Attack,
-    
-    //インデックス2
-    &Enemy::Withdrawal
+    CommonType Min()
+    {
+        if (Number1 < Number2)
+            return static_cast<CommonType>(Number1);
+        else
+            return static_cast<CommonType>(Number2);
+    }
+
+private:
+    T1 Number1; // number1の値を格納する変数1
+    T2 Number2; // number2の値を格納する変数2
+
 };
+
+
+
+
 
 int main(void)
 {
     // Windows で日本語表示のため
     SetConsoleOutputCP(65001);
   
-	Enemy enemy;
-    while (1)
-    {
-		enemy.Update();
-    }
+    // テンプレートから6種類のクラスを定義
+    TemplateClass<int, float> intFloatTemplate(100, 50.0f); //①
+    TemplateClass<int, double> intDoubleTemplate(80, 20.0); //②
+    TemplateClass<float, int> floatIntTemplate(2.0f, 18); //③
+    TemplateClass<float, double> floatDoubleTemplate(11.0f, 3.5); //④
+    TemplateClass<double, int> doubleIntTemplate(234.0, 123); //⑤
+    TemplateClass<double, float> doubleFloatTemplate(400.1, 500.2f); //⑥
+
+    std::cout << "int(100)とfloat(50.0f)を比べて小さい数字を返す：\n" << intFloatTemplate.Min() << std::endl;
+    std::cout << "int(80)とdouble(20.0)を比べて小さい数字を返す：\n" << intDoubleTemplate.Min() << std::endl;
+    std::cout << "float(2.0f)とint(18)を比べて小さい数字を返す：\n" << floatIntTemplate.Min() << std::endl;
+    std::cout << "float(11.0f)とdouble(3.5)を比べて小さい数字を返す：\n" << floatDoubleTemplate.Min() << std::endl;
+    std::cout << "double(234.0)とint(123)を比べて小さい数字を返す：\n" << doubleIntTemplate.Min() << std::endl;
+    std::cout << "double(400.1)とfloat(500.2)を比べて小さい数字を返す：\n" << doubleFloatTemplate.Min() << std::endl;
 
     return 0;
 }
